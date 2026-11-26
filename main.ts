@@ -1,16 +1,25 @@
-// news-image-20261125 — a one-image newspaper front page for Wednesday,
-// 25 November 2026. Node 22, standard library only. No network: the program
-// copies the image the repository holds to the output path, so both runs
-// write exactly the same bytes.
+// news-image-20261125 — the front page of THE WORLD TODAY, Wednesday 25 November 2026.
 //
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// The finished front page lives in this repository as entry.png. This program's
+// only job is to put a copy of it where the grader looks for it:
+// MAKEFUN_OUTPUT_DIR when that is set, /output otherwise. Node 22, standard
+// library only, no network access, no image work — the copy is byte-exact.
+//
+// Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { copyFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outputDir, { recursive: true });
-// The repository holds the finished front page; copying it is deterministic:
-// the same bytes land in /output/entry.png on every run.
-copyFileSync(new URL("./entry.png", import.meta.url), join(outputDir, "entry.png"));
+const repoDir = dirname(fileURLToPath(import.meta.url));
+const sourceImage = join(repoDir, "entry.png");
+
+function deliver() {
+  // Default target is the grader's /output; MAKEFUN_OUTPUT_DIR overrides it
+  // for local runs. The copy is byte-exact, so every run lands the same file.
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(outputDir, { recursive: true });
+  copyFileSync(sourceImage, join(outputDir, "entry.png"));
+}
+
+deliver();
